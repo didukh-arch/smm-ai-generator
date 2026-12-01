@@ -234,6 +234,16 @@ class AuthService(IAuthService):
         today = self._get_kyiv_today()
         user.plan = plan
         user.plan_end_date = today + timedelta(days=self.SUBSCRIPTION_DAYS)
+        
+        payment = Payment(
+            user_id=user.id,
+            plan=plan,
+            amount_paid=amount_paid,
+            card_last4=digits_only[-4:], 
+        )
+        self.db.add(payment)
+
+       
         self.db.commit()
         self.db.refresh(user)
 

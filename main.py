@@ -5,6 +5,8 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from models import UserDB, ScenarioDB, Payment
+
 from dependencies import get_scenario_service, get_auth_service
 from services.interfaces import IScenarioService, IAuthService
 from services.scenario_service import (

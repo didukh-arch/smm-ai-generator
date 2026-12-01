@@ -249,30 +249,22 @@ st.markdown(
         color: #DFCBB6 !important;
     }
 
-    /* Перебиваємо високу специфічність BaseWeb для всього контейнера selectbox разом зі стрілкою */
-    div[data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"] [data-baseweb="select"],
-    div[data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"] [data-baseweb="select"] > div,
-    div[data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
-    div[data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"] [data-baseweb="select"] div {
-        background: #C69B7B !important;
+   /* Повністю прибираємо сірий квадрат стрілки у selectbox */
+    div[data-testid="stSelectbox"] [data-baseweb="select"],
+    div[data-testid="stSelectbox"] [data-baseweb="select"] * {
         background-color: #C69B7B !important;
+        background: #C69B7B !important;
         color: #23150C !important;
         font-weight: 600 !important;
     }
 
-    div[data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"] [data-baseweb="select"] > div {
+    div[data-testid="stSelectbox"] [data-baseweb="select"] > div {
         border: 1.5px solid #46230a !important;
         border-radius: 12px !important;
         overflow: hidden !important;
     }
 
-    div[data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"] [data-baseweb="select"] span {
-        background: transparent !important;
-        color: #23150C !important;
-        font-weight: 600 !important;
-    }
-
-    div[data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"][data-testid="stSelectbox"] svg {
+    div[data-testid="stSelectbox"] [data-baseweb="select"] svg {
         fill: #23150C !important;
         color: #23150C !important;
         background: transparent !important;
@@ -393,6 +385,30 @@ st.markdown(
         font-weight: 700;
         margin-right: 8px;
     }
+
+/* Темна картка генератора (один в один як у Порадах) */
+    div[data-testid="stVerticalBlockBorderWrapper"]:has(#generator-dark-card) {
+        background: rgba(35, 21, 12, 0.55) !important;
+        border: 1.5px solid #6E4A2E !important;
+        border-radius: 18px !important;
+        padding: 20px !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"]:has(#generator-dark-card) label,
+    div[data-testid="stVerticalBlockBorderWrapper"]:has(#generator-dark-card) p,
+    div[data-testid="stVerticalBlockBorderWrapper"]:has(#generator-dark-card) span {
+        color: #DFCBB6 !important;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"]:has(#generator-dark-card) input,
+    div[data-testid="stVerticalBlockBorderWrapper"]:has(#generator-dark-card) [data-baseweb="select"] span,
+    div[data-testid="stVerticalBlockBorderWrapper"]:has(#generator-dark-card) label:has(input:checked) p,
+    div[data-testid="stVerticalBlockBorderWrapper"]:has(#generator-dark-card) .stButton > button p {
+        color: #23150C !important;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"]:has(#generator-dark-card) .stButton > button:hover:not(:disabled) p {
+        color: #EFE2D4 !important;
+    }
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -465,13 +481,11 @@ if st.session_state.user is None:
         )
 
         tab_login, tab_register = st.tabs(["🔑 Вхід", "📝 Реєстрація"])
-
         with tab_login:
             with st.form("login_form"):
                 login_email = st.text_input("Електронна пошта", placeholder="name@example.com")
                 login_password = st.text_input("Пароль", type="password")
                 login_submitted = st.form_submit_button("Увійти", use_container_width=True)
-
             if login_submitted:
                 if not login_email.strip() or not login_password:
                     st.warning("Введіть пошту та пароль.")
@@ -488,9 +502,12 @@ if st.session_state.user is None:
                             st.session_state.checkout_plan = None
                             st.rerun()
                         else:
-                            st.error(resp.json().get("detail", "Помилка входу"))
-                    except requests.exceptions.ConnectionError:
-                        st.error("Сервер FastAPI не запущено!")
+                            try:
+                                st.error(resp.json().get("detail", "Помилка входу"))
+                            except Exception:
+                                st.error(f"Помилка сервера ({resp.status_code}): {resp.text}")
+                    except Exception as e:
+                        st.error(f"Не вдалося підключитися до сервера: {e}")
 
         with tab_register:
             with st.form("register_form"):
@@ -613,7 +630,6 @@ else:
     if st.session_state.nav_page == "🏠 Головна":
         _, main_col, _ = st.columns([0.5, 4.2, 0.5])
         with main_col:
-            # Ліворуч — привітання, праворуч — бежева картка зі шкалою лімітів
             greet_col, quota_col = st.columns([1.15, 1.35], vertical_alignment="center")
 
             with greet_col:
@@ -705,7 +721,9 @@ else:
                     "40 с — Експерт / Бренд 👑 (199 грн)": ("40 с", "business"),
                 }
 
-                with st.form("scenario_form"):
+                with st.container(border=True):
+                    st.markdown('<div id="generator-dark-card"></div>', unsafe_allow_html=True)
+
                     topic = st.text_input(
                         "Назва / тема відео",
                         placeholder="Наприклад: 3 фішки монтажу, які втримують увагу глядача",
@@ -714,31 +732,36 @@ else:
                         "🎭 Тон подачі відео",
                         ["Експертний", "Розважальний", "Мотиваційний", "Провокаційний"],
                     )
-                    # Вибір секунд усередині картки ПІСЛЯ назви і тону (без крапок, світиться при наведенні)
                     selected_duration_label = st.radio(
                         "⏱️ Оберіть тривалість відео:",
                         list(duration_options.keys()),
                         horizontal=True,
                         key="video_duration_radio",
                     )
+                    clean_duration, req_plan = duration_options[selected_duration_label]
+
+                    # Миттєва перевірка при кліку на недоступний тариф
+                    if not has_access(user_plan, req_plan):
+                        st.session_state.pop("video_duration_radio", None)
+                        st.session_state.checkout_plan = req_plan
+                        st.session_state.payment_notice = (
+                            f"Тривалість відео **{clean_duration}** доступна лише у тарифі "
+                            f"**{PLAN_INFO[req_plan]['name']}** ({PLAN_INFO[req_plan]['price']:.2f} грн / 30 днів). "
+                            f"Оформіть підписку нижче:"
+                        )
+                        st.session_state.nav_page = "ℹ️ Все про сайт"
+                        st.rerun()
+
                     st.write("")
-                    submitted = st.form_submit_button(
+                    submitted = st.button(
                         "🚀 Згенерувати сценарій відео",
+                        type="primary",
                         use_container_width=True,
                         disabled=(quota["remaining"] <= 0),
                     )
 
                 if submitted:
-                    clean_duration, req_plan = duration_options[selected_duration_label]
-                    if not has_access(user_plan, req_plan):
-                        st.session_state.checkout_plan = req_plan
-                        st.session_state.payment_notice = (
-                            f"Тривалість відео **{clean_duration}** входить у тариф **{PLAN_INFO[req_plan]['name']}** "
-                            f"({PLAN_INFO[req_plan]['price']:.2f} грн / 30 днів)."
-                        )
-                        st.session_state.nav_page = "ℹ️ Все про сайт"
-                        st.rerun()
-                    elif not topic.strip():
+                    if not topic.strip():
                         st.warning("Будь ласка, введіть назву відео.")
                     else:
                         with st.spinner(f"ШІ створює сценарій на {clean_duration}..."):
@@ -763,11 +786,9 @@ else:
                                     }
                                     st.rerun()
                                 else:
-                                    detail = response.json().get("detail", response.text)
-                                    st.error(f"Помилка: {detail}")
-                            except requests.exceptions.ConnectionError:
-                                st.error("Сервер FastAPI не запущено!")
-
+                                    st.error(response.json().get("detail", "Помилка генерації"))
+                            except Exception as e:
+                                st.error(f"Помилка з'єднання із сервером: {e}")
             # --- РЕЖИМ 2: ПОРАДИ (ПІДКАЗКИ) ---
             else:
                 tips_options = {

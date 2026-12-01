@@ -51,4 +51,4 @@ class Payment(Base):
     status = Column(String, default="success")     # 'success'
     created_at = Column(DateTime, default=datetime.utcnow)
 
-    user = relationship("User", back_populates="payments")
+    user = relationship("UserDB", back_populates="payments")
